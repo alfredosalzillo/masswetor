@@ -57,15 +57,15 @@ function rowToContestant(row: ContestantRow): Contestant {
 }
 
 async function loadCompetition(id: string): Promise<Competition | undefined> {
-  const compRows = await sql<CompetitionRow>`
+  const compRows = (await sql`
     SELECT * FROM competitions WHERE id = ${id}
-  `;
+  `) as CompetitionRow[];
   if (compRows.length === 0) return undefined;
   const comp = compRows[0];
 
-  const contestantRows = await sql<ContestantRow>`
+  const contestantRows = (await sql`
     SELECT * FROM contestants WHERE competition_id = ${id} ORDER BY created_at ASC
-  `;
+  `) as ContestantRow[];
 
   const contestants = contestantRows.map(rowToContestant);
 
@@ -112,9 +112,9 @@ export async function getCompetition(id: string): Promise<Competition | undefine
 
 export async function listCompetitions(): Promise<Competition[]> {
   await initDb();
-  const rows = await sql<CompetitionRow>`
+  const rows = (await sql`
     SELECT * FROM competitions ORDER BY created_at DESC
-  `;
+  `) as CompetitionRow[];
   const competitions: Competition[] = [];
   for (const row of rows) {
     const comp = await loadCompetition(row.id);
@@ -151,11 +151,11 @@ export async function setContestantResult(
   result: EvaluationResult,
 ): Promise<Contestant | null> {
   await initDb();
-  const rows = await sql<ContestantRow>`
+  const rows = (await sql`
     UPDATE contestants SET result = ${JSON.stringify(result)}
     WHERE id = ${contestantId}
     RETURNING *
-  `;
+  `) as ContestantRow[];
   if (rows.length === 0) return null;
 
   // Update competition status to 'evaluating'
@@ -169,9 +169,9 @@ export async function setContestantResult(
 
 export async function getContestant(id: string): Promise<Contestant | undefined> {
   await initDb();
-  const rows = await sql<ContestantRow>`
+  const rows = (await sql`
     SELECT * FROM contestants WHERE id = ${id}
-  `;
+  `) as ContestantRow[];
   if (rows.length === 0) return undefined;
   return rowToContestant(rows[0]);
 }
@@ -182,11 +182,11 @@ export async function finalizeCompetition(id: string): Promise<Competition | und
   if (rows.length === 0) return undefined;
 
   // Get all evaluated contestants sorted by score
-  const evaluated = await sql<ContestantRow>`
+  const evaluated = (await sql`
     SELECT * FROM contestants
     WHERE competition_id = ${id} AND result IS NOT NULL
     ORDER BY (result->>'final_score')::int DESC
-  `;
+  `) as ContestantRow[];
 
   // Assign positions
   for (let i = 0; i < evaluated.length; i++) {
