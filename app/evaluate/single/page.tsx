@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Button } from "@mui/material";
 import PageHeader from "@/components/PageHeader";
 import EvaluationDetails from "@/components/EvaluationDetails";
+import ShareResultButton from "@/components/ShareResultButton";
 import type { EvaluationResult } from "@/lib/evaluation";
 
 export default function SingleEvaluate() {
@@ -207,6 +208,15 @@ export default function SingleEvaluate() {
                     <p>Your sweater has been through the judge.</p>
                   </div>
                   <EvaluationDetails result={result} />
+                  <ShareResultButton
+                    result={result}
+                    imageUrl={imageUrl}
+                    name="My sweater"
+                    size="large"
+                    fullWidth
+                    variant="contained"
+                    color="warning"
+                  />
                 </>
               ) : (
                 <>

@@ -11,6 +11,7 @@ import {
   actionGetCompetition,
 } from "@/app/actions";
 import EvaluationDetails from "@/components/EvaluationDetails";
+import ShareResultButton from "@/components/ShareResultButton";
 import type { EvaluationResult } from "@/lib/evaluation";
 
 interface Contestant {
@@ -27,23 +28,6 @@ interface Competition {
   status: "open" | "evaluating" | "finalized";
   contestants: Contestant[];
   ranking: Array<{ position: number; contestant: Contestant }>;
-}
-
-function shareImageUrl(contestant: Contestant, position?: number) {
-  const result = contestant.result;
-  const params = new URLSearchParams({
-    name: contestant.name,
-    position: position?.toString() ?? "",
-    valid_entry: result?.valid_entry.toString() ?? "",
-    award_title: result?.award_title ?? "",
-    ugliness: result?.scores.ugliness.toString() ?? "",
-    originality: result?.scores.originality.toString() ?? "",
-    festive_maximalism: result?.scores.festive_maximalism.toString() ?? "",
-    final_score: result?.final_score.toString() ?? "",
-    judge_commentary: result?.judge_commentary ?? "",
-    imageUrl: contestant.imageUrl,
-  });
-  return `/api/share-image?${params.toString()}`;
 }
 
 export default function CompetitionPage() {
@@ -325,15 +309,15 @@ export default function CompetitionPage() {
                           Evaluate contestant
                         </Button>
                       )}
-                      <Button
-                        component="a"
-                        href={shareImageUrl(contestant, contestant.position)}
-                        target="_blank"
-                        size="small"
-                        color="secondary"
-                      >
-                        Share image
-                      </Button>
+                      {contestant.result && (
+                        <ShareResultButton
+                          result={contestant.result}
+                          imageUrl={contestant.imageUrl}
+                          name={contestant.name}
+                          position={contestant.position}
+                          size="small"
+                        />
+                      )}
                     </div>
                     {contestant.result && (
                       <div className="contestant-result">
@@ -380,15 +364,15 @@ export default function CompetitionPage() {
                       <h3>{contestant.name}</h3>
                       <p>Ranked by final score</p>
                     </div>
-                    <Button
-                      component="a"
-                      href={shareImageUrl(contestant, entry.position)}
-                      target="_blank"
-                      size="small"
-                      color="secondary"
-                    >
-                      Share image
-                    </Button>
+                    {contestant.result && (
+                      <ShareResultButton
+                        result={contestant.result}
+                        imageUrl={contestant.imageUrl}
+                        name={contestant.name}
+                        position={entry.position}
+                        size="small"
+                      />
+                    )}
                     {contestant.result && (
                       <div className="ranking-result">
                         <EvaluationDetails result={contestant.result} tone="light" />
