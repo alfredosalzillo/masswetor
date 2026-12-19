@@ -16,16 +16,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## masswetor — Christmas Sweater Evaluator (project notes)
+## masswetor — Christmas Sweater Evaluator
 
-- Stack: Next.js 16.5.3, React 19.3.1, TypeScript, App Router, MUI v9, Emotion, Biome (no ESLint)
-- `@mui/material-nextjs` subpath: `v16-appRouter`
-- Env: `MISTRAL_API_KEY`, `MISTRAL_BASE_URL` (`.env.local` provides them for local dev)
-- No login (MVP); in-memory store in `lib/store.ts` (resets on restart)
-- Mistral evaluation via `lib/mistral.ts` → Mistral Conversations API with agent `ag_01a28e26dcbe71869434f9d414fd6eea`, agentVersion 4
-- Share images via `app/api/share-image/route.tsx` (`ImageResponse`, edge runtime)
-- Pages: `/`, `/evaluate/single`, `/competition/new`, `/competition/[id]`
-- Server actions in `app/actions.ts`; API routes in `app/api/evaluate/route.ts` and `app/api/share-image/route.tsx`
-- Build/test commands: `npm run build`, `npm run lint` (biome check)
-- Image upload: files saved to `public/uploads` via `app/api/upload/route.tsx`
-- Pages support file input and device camera capture (MediaDevices API)
+- **Mistral agent**: `ag_01a28e26dcbe71869434f9d414fd6eea` (v4) via `lib/mistral.ts` — Conversations API
+- **Ephemeral store**: `lib/store.ts` is in-memory, resets on restart. No auth (MVP).
+- **MUI v9**: import from `@mui/material-nextjs/v16-appRouter` for App Router.
