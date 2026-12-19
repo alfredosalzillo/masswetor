@@ -24,7 +24,7 @@ export async function actionCreateCompetition(
   if (!name || !name.trim()) {
     return { success: false, error: "Competition name is required" };
   }
-  const competition = createCompetition(name.trim());
+  const competition = await createCompetition(name.trim());
   return { success: true, data: { id: competition.id, name: competition.name } };
 }
 
@@ -37,7 +37,7 @@ export async function actionAddContestant(
   if (!competitionId || !name || !imageUrl) {
     return { success: false, error: "All fields are required" };
   }
-  const contestant = addContestant(competitionId, name.trim(), imageUrl.trim());
+  const contestant = await addContestant(competitionId, name.trim(), imageUrl.trim());
   if (!contestant) {
     return { success: false, error: "Competition not found" };
   }
@@ -53,19 +53,17 @@ export async function actionEvaluateContestant(
     return { success: false, error: "Missing contestant or image" };
   }
   try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/api/evaluate`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageUrl }),
-      },
-    );
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+    const response = await fetch(`${baseUrl}/api/evaluate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imageUrl }),
+    });
     if (!response.ok) {
       return { success: false, error: "Evaluation failed" };
     }
     const result = (await response.json()) as EvaluationResult;
-    const updated = setContestantResult(contestantId, result);
+    const updated = await setContestantResult(contestantId, result);
     if (!updated) {
       return { success: false, error: "Contestant not found" };
     }
@@ -82,7 +80,7 @@ export async function actionFinalizeCompetition(
   if (!competitionId) {
     return { success: false, error: "Missing competition" };
   }
-  const competition = finalizeCompetition(competitionId);
+  const competition = await finalizeCompetition(competitionId);
   if (!competition) {
     return { success: false, error: "Competition not found" };
   }

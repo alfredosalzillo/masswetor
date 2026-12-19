@@ -60,7 +60,7 @@ export default function CompetitionPage() {
       id: data.id,
       name: data.name,
       status: data.status,
-      contestants: Array.from(data.contestants.values()),
+      contestants: data.contestants,
       ranking: data.ranking,
     });
   }, [competitionId]);
